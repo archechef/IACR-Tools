@@ -361,6 +361,35 @@ test("the target collection is read from whichever accessors the Zotero version 
 		{ collection, libraryID: 3, source: "menu context" });
 });
 
+test("a menu on the collections list applies to its rows, not to the selection", () => {
+	// Zotero 11: right-clicking a row no longer selects it.
+	const selected = { id: 7, name: "Selected", libraryID: 1 };
+	const Zotero = fakeZoteroWithPane({ getSelectedCollections: () => [selected], getSelectedLibraryIDs: () => [1] });
+	const row = (ref, isCollection = true) => ({ isCollection: () => isCollection, ref });
+	const first = { id: 8, name: "First", libraryID: 3 };
+	const second = { id: 9, name: "Second", libraryID: 3 };
+
+	const library = resolveImportTarget(Zotero, { collectionTreeRows: [row({ libraryID: 4 }, false)] });
+	assert.deepEqual(pick(library), { collection: null, libraryID: 4, source: "menu context" });
+	assert.deepEqual(library.collections, []);
+
+	// The old property throws for several rows and is not needed.
+	const several = resolveImportTarget(Zotero, {
+		get collectionTreeRow() {
+			throw new Error("collectionTreeRow was removed -- use collectionTreeRows");
+		},
+		collectionTreeRows: [row(first), row(second)],
+	});
+	assert.deepEqual(several.collections, [first, second]);
+	assert.deepEqual(pick(several), { collection: first, libraryID: 3, source: "menu context" });
+
+	// A library among the rows covers its collections.
+	assert.deepEqual(resolveImportTarget(Zotero, { collectionTreeRows: [row(first), row({ libraryID: 3 }, false)] }).collections, []);
+
+	// The File menu passes no rows: the selection counts.
+	assert.deepEqual(resolveImportTarget(Zotero, { items: [] }).collections, [selected]);
+});
+
 test("a library row, a throwing accessor or no window leave the import at the library root", () => {
 	const throwing = {
 		getSelectedCollections() {

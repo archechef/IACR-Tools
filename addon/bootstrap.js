@@ -15,8 +15,10 @@ async function startup({ rootURI }) {
 	chromeHandle = aomStartup.registerChrome(Services.io.newURI(`${rootURI}manifest.json`), [
 		["content", "__CHROME_PACKAGE__", "content/"],
 	]);
-	Services.scriptloader.loadSubScript(`${rootURI}__BUNDLE_PATH__`, {
-		Zotero, Services, IOUtils, PathUtils, ChromeUtils, rootURI,
+	// Zotero 11 (Firefox 153) refuses scripts from the .xpi (jar: URLs) unless this is allowed explicitly.
+	Services.scriptloader.loadSubScriptWithOptions(`${rootURI}__BUNDLE_PATH__`, {
+		target: { Zotero, Services, IOUtils, PathUtils, ChromeUtils, rootURI },
+		allowUnsafeURL: true,
 	});
 	await Zotero.__GLOBAL_NAME__.startup();
 }

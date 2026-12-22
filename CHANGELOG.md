@@ -2,6 +2,13 @@
 
 All releases are on [GitHub](https://github.com/archechef/IACR-Tools/releases); installed copies update themselves.
 
+## Unreleased
+
+- **Zotero 11** is supported (Zotero 8 and later still are).
+- In Zotero 11, right-clicking a collection or library no longer selects it. The IACR commands apply to the one that was right-clicked, not to the one that happens to be selected.
+- With several collections selected, the commands for papers apply to all of them; before, only the first was used, without saying so.
+- The button in the preferences that downloads CryptoBib again did nothing; it works now.
+
 ## 1.7.0 — 2026-10-08
 
 - **Link Project Folder…** (IACR menu of a collection) connects a LaTeX project folder to its collection: `refs/papers` becomes a link (a directory junction on Windows) to the folder ZotMoov files the collection's PDFs in, and Better BibTeX keeps `refs/references.bib` updated with the collection's papers. It asks first and never replaces what is there.

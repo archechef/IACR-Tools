@@ -1,6 +1,6 @@
 # IACR Tools for Zotero
 
-A Zotero 8–10 plugin for cryptographers:
+A Zotero 8–11 plugin for cryptographers:
 
 - **Springer conference papers become “Conference Paper” items.** Springer publishes proceedings (LNCS, CCIS, …) as books, so Zotero saves their papers as *Book Section*. The plugin converts them. `bookTitle` becomes `proceedingsTitle`, and a DOI stored in Extra moves to the DOI field.
 - **Metadata comes from [CryptoBib](https://cryptobib.di.ens.fr).** Items are matched by DOI, then by title and authors (with fuzzy matching; a title that only roughly matches needs nearly the same authors). CryptoBib's values then replace or fill in the title, authors, editors, proceedings title, conference name (`EUROCRYPT 2008`), volume, pages, series, publisher, venue, date and DOI. The CryptoBib key (`EC:Bernstein08`) is stored as the citation key.
@@ -139,7 +139,7 @@ Zotero has no user-defined fields. The id is stored as a line in **Extra**, `IAC
 
 ## Usage
 
-Right-click papers, or a collection, → **IACR**. On papers the commands apply to the selection; on a collection to all its papers, including those in its subcollections at any depth (a preference; Zotero's **View → Show Items from Subcollections** does not matter); on a library (e.g. My Library) to all its papers, after a confirmation.
+Right-click papers, or a collection, → **IACR**. On papers the commands apply to the selection; on a collection (or several selected ones) to all its papers, including those in its subcollections at any depth (a preference; Zotero's **View → Show Items from Subcollections** does not matter); on a library (e.g. My Library) to all its papers, after a confirmation.
 
 - **Update All**: converts Springer chapters, turns published preprints into the published paper, updates from CryptoBib, finds the ePrint version and links versions. It downloads nothing.
 - **Metadata**

@@ -1,6 +1,6 @@
 # Notes for coding agents
 
-IACR Tools is a Zotero 8–10 plugin for cryptographers (Springer conversion, CryptoBib metadata, IACR ePrint versions, imports, duplicates, LaTeX). Plain JavaScript (ES modules, JSDoc types), bundled with esbuild. Read [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) before larger changes: it has the architecture, module map, how-tos, and the outside facts (Zotero APIs, ePrint, CryptoBib) the code relies on.
+IACR Tools is a Zotero 8–11 plugin for cryptographers (Springer conversion, CryptoBib metadata, IACR ePrint versions, imports, duplicates, LaTeX). Plain JavaScript (ES modules, JSDoc types), bundled with esbuild. Read [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) before larger changes: it has the architecture, module map, how-tos, and the outside facts (Zotero APIs, ePrint, CryptoBib) the code relies on.
 
 ## Commands
 

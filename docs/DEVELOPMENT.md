@@ -162,6 +162,7 @@ All three use system colours (`Canvas`, `Field`, `GrayText`, `AccentColor`, `lig
 | `duplicates.test.js` | grouping, `DuplicateFinder`, `DuplicatesView` |
 | `project-folder.test.js` | Link Project Folder, on a real temporary folder (Node makes the junction) |
 | `concurrency.test.js`, `progress.test.js`, `list-dialog.test.js` | helpers, the progress view, the paste box script |
+| `preferences.test.js` | the preference pane's script |
 | `bundle.test.js` | the **built** plugin in a VM: bootstrap, chrome registration, menus, commands, windows, preferences, shutdown |
 
 ## Conventions
@@ -210,11 +211,14 @@ Add `iacr-tools-<id> = …` to the `.ftl` file and use `l10n.format("<id>", args
 
 ## Outside facts the code relies on
 
-Verified while building the plugin, against Zotero 10.0.3's own source (`omni.ja` in the Zotero program folder) and the live sites, October 2026. Re-check them when something breaks after a Zotero update.
+Verified while building the plugin, against Zotero 10.0.3's own source (`omni.ja` in the Zotero program folder) and the live sites, October 2026; the plugin APIs, menus, windows and merges again with Zotero 11.0, December 2026. Re-check them when something breaks after a Zotero update.
 
 ### Zotero
 
 - <a id="chrome-registration"></a>**Chrome registration.** Windows must be opened from a `chrome://` URL: loaded from the `.xpi` (a `jar:` URL) they stay blank. `bootstrap.js` registers `content/` with `Cc["@mozilla.org/addons/addon-manager-startup;1"].getService(Ci.amIAddonManagerStartup).registerChrome(manifestURI, [["content", "iacr-tools", "content/"]])` and destructs the handle on shutdown (as Zotero's plugin docs and other plugins, e.g. ZotMoov, do).
+- **Loading the bundle.** Firefox 153 (Zotero 11) refuses `jar:` and `file:` URLs in `Services.scriptloader` unless `allowUnsafeURL: true` is passed to `loadSubScriptWithOptions`. Zotero 11.0 switches the check off for plugins, but only for now ([Zotero 11 for Developers](https://www.zotero.org/support/dev/zotero_11_for_developers)).
+- **Several windows and library tabs (Zotero 11).** `Zotero.getActiveZoteroPane()` and `Zotero.getMainWindow()` return the most recent window that has a library view; a window may have none. `onMainWindowLoad` runs for every window (the plugin only adds its Fluent file there). Menus and the column come through Zotero's plugin APIs and appear in every window and tab.
+- **Collection menu context.** `context.collectionTreeRows` are the rows the menu was opened on. In Zotero 11 they need not be selected, so `resolveImportTarget` prefers them to the pane's selection. The older `context.collectionTreeRow` is deprecated and throws when there are several rows.
 - **Plugin APIs (Zotero 8+)**: `Zotero.MenuManager.registerMenu` (targets `main/library/item`, `main/library/collection`, `main/menubar/file`, `main/menubar/tools`), `Zotero.ItemTreeManager.registerColumn`, `Zotero.PreferencePanes.register`. Accepted option names are listed in `bundle.test.js`.
 - **Merging items**: `mergeItems(master, others)` from `chrome://zotero/content/mergeItems.mjs` (`Zotero.Items.merge` is deprecated). It runs in one transaction, moves notes, tags, collections, relations and attachments to the master, keeps the master's fields, trashes the others and registers an undo step. It does not check item types; Zotero's duplicate pane only merges items of one type, so the plugin converts copies to the master's type first.
 - **File pickers**: `chrome://zotero/content/modules/filePicker.mjs`.

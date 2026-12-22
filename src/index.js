@@ -1,5 +1,5 @@
 /**
- * Bundle entry point, executed by bootstrap.js through loadSubScript. It
+ * Bundle entry point, executed by bootstrap.js through the script loader. It
  * collects the globals of the bootstrap scope and exposes the plugin instance
  * as Zotero.IACRTools.
  */

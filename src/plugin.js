@@ -602,11 +602,11 @@ export class IACRTools {
 	/**
 	 * The same, for a collection: its subcollections become sections
 	 * ("[Topic]"), so the list can be imported back with its structure. For a
-	 * library, every paper in one list.
+	 * library or several collections, every paper in one list.
 	 */
 	async copyCollectionAsList(context) {
-		const { collection } = resolveImportTarget(this.Zotero, context);
-		if (!collection) {
+		const { collection, collections } = resolveImportTarget(this.Zotero, context);
+		if (collections.length !== 1) {
 			const { items, name } = await this.collectionPapers(context);
 			return this.copyAsList(items, name);
 		}
@@ -620,6 +620,7 @@ export class IACRTools {
 
 	/**
 	 * The papers a collection menu command applies to: those of the collection
+	 * (or collections, when the menu was opened on several)
 	 * and, by default, of all its subcollections (the plugin's own preference:
 	 * Zotero's View → Show Items from Subcollections is a display choice and off
 	 * by default, which left subcollections out unnoticed), or of the whole
@@ -629,9 +630,9 @@ export class IACRTools {
 	 */
 	async collectionPapers(context) {
 		const { Zotero } = this;
-		const { window, libraryID, collection } = resolveImportTarget(Zotero, context);
+		const { window, libraryID, collections } = resolveImportTarget(Zotero, context);
 		const regular = (items) => items.filter((item) => item?.isRegularItem?.() && !item.deleted);
-		if (!collection) {
+		if (!collections.length) {
 			const items = regular(await Zotero.Items.getAll(libraryID, true, false));
 			return { items, name: Zotero.Libraries.get(libraryID)?.name ?? "", isLibrary: true, window };
 		}
@@ -641,8 +642,9 @@ export class IACRTools {
 			for (const id of current.getChildItems(true)) ids.add(id);
 			if (recursive) for (const child of current.getChildCollections(false)) visit(child);
 		};
-		visit(collection);
-		return { items: regular(Zotero.Items.get([...ids])), name: collection.name, isLibrary: false, window };
+		collections.forEach(visit);
+		const name = collections.map((collection) => collection.name).join(", ");
+		return { items: regular(Zotero.Items.get([...ids])), name, isLibrary: false, window };
 	}
 
 	/**

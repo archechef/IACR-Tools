@@ -118,9 +118,10 @@ function createEnvironment(dataDir) {
 			}),
 		},
 		scriptloader: {
-			loadSubScript(url, scope) {
+			loadSubScriptWithOptions(url, { target, allowUnsafeURL }) {
+				assert.equal(allowUnsafeURL, true, "Zotero 11 refuses jar: URLs otherwise");
 				const path = new URL(url.replace("rootURI:", ""), addonDir);
-				vm.runInContext(readFileSync(path, "utf8"), vm.createContext(scope), { filename: path.pathname });
+				vm.runInContext(readFileSync(path, "utf8"), vm.createContext(target), { filename: path.pathname });
 			},
 		},
 	};
@@ -377,6 +378,13 @@ test("the built plugin starts, registers its UI and runs its commands", { skip: 
 	await subtopic.saveTx();
 	const nested = env.Zotero.addItem("journalArticle", { fields: { title: "A Paper Two Levels Down" } });
 	nested.addToCollection(subtopic.id);
+	const sibling = new env.Zotero.Collection({ libraryID: 1, name: "Sibling" });
+	await sibling.saveTx();
+	const inSibling = env.Zotero.addItem("journalArticle", { fields: { title: "A Paper Next Door" } });
+	inSibling.addToCollection(sibling.id);
+	const both = await plugin.collectionPapers({ collectionTreeRows: [target, sibling].map((ref) => ({ isCollection: () => true, ref })) });
+	assert.equal(both.name, "Crypto, Sibling");
+	assert.deepEqual(both.items.map((item) => item.id), [...inCollection, nested, inSibling].map((item) => item.id), "all collections the menu was opened on");
 	const targetRow = { collectionTreeRow: { isCollection: () => true, ref: target } };
 	env.Zotero.Prefs.set("recursiveCollections", false);
 	const withSubcollections = (await plugin.collectionPapers(targetRow)).items;
